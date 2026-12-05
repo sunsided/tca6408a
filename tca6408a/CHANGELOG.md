@@ -5,6 +5,13 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- [**breaking**] The re-exported `registers` module follows `tca6408a-registers`, which now
+  builds on `hardware-registers` 0.5 (see its changelog).
+- `Pin::mask` and `Pin::is_output` are `#[must_use]`. The fallible methods document their
+  errors. The `Parts` fields are documented.
+
 ## [0.1.1] - 2026-11-15
 
 [0.1.1]: https://github.com/sunsided/tca6408a/releases/tag/v0.1.1

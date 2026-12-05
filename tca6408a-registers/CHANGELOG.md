@@ -5,6 +5,15 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- [**breaking**] Updated `hardware-registers` to 0.5. Every register now implements
+  `hardware_registers::Register` (`REGISTER_ADDRESS`, `Backing`) separately from
+  `I2CRegister`, which keeps only `DEFAULT_DEVICE_ADDRESS`. Code that names
+  `REGISTER_ADDRESS` or `Backing` through the register types needs
+  `hardware_registers::Register` in scope.
+- `RegisterAddress::addr` and `from_addr` are `#[must_use]`.
+
 ## [0.1.1] - 2026-11-15
 
 [0.1.1]: https://github.com/sunsided/tca6408a/releases/tag/v0.1.1

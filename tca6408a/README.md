@@ -4,7 +4,7 @@
 [![Docs][docs-image]][docs-link]
 [![Build Status][build-image]][build-link]
 [![Safety Dance][safety-image]][safety-link]
-![MSRV][msrv-image]
+[![MSRV][msrv-image]][crates-link]
 [![EUPL 1.2 licensed][license-eupl-image]][license-eupl-link]
 [![Apache 2.0 licensed][license-apache-image]][license-apache-link]
 [![MIT licensed][license-mit-image]][license-mit-link]
@@ -66,20 +66,26 @@ Copyright © 2026 Markus Mayer
 
 Triple licensed under your choice of either of:
 
-- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](LICENSE-EUPL)
+- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](https://github.com/sunsided/tca6408a/blob/main/tca6408a/LICENSE-EUPL)
   or https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
-- Apache License, Version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
+- Apache License, Version 2.0, ([LICENSE-APACHE](https://github.com/sunsided/tca6408a/blob/main/tca6408a/LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license ([LICENSE-MIT](https://github.com/sunsided/tca6408a/blob/main/tca6408a/LICENSE-MIT) or http://opensource.org/licenses/MIT)
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/sunsided/tca6408a/blob/main/CONTRIBUTING.md). Unless you explicitly state otherwise, any
+contribution intentionally submitted for inclusion in this work by you shall be triple
+licensed as above, without any additional terms or conditions.
 
 [crates-image]: https://img.shields.io/crates/v/tca6408a
 [crates-link]: https://crates.io/crates/tca6408a
 [docs-image]: https://docs.rs/tca6408a/badge.svg
 [docs-link]: https://docs.rs/tca6408a/
-[build-image]: https://github.com/sunsided/tca6408a/workflows/Rust/badge.svg
-[build-link]: https://github.com/sunsided/tca6408a/actions
+[build-image]: https://github.com/sunsided/tca6408a/actions/workflows/ci.yml/badge.svg
+[build-link]: https://github.com/sunsided/tca6408a/actions/workflows/ci.yml
 [safety-image]: https://img.shields.io/badge/unsafe-forbidden-success.svg
 [safety-link]: https://github.com/rust-secure-code/safety-dance/
-[msrv-image]: https://img.shields.io/badge/rustc-1.85+-blue.svg
+[msrv-image]: https://img.shields.io/crates/msrv/tca6408a
 [license-eupl-image]: https://img.shields.io/badge/license-EUPL_1.2-blue.svg
 [license-eupl-link]: https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
 [license-apache-image]: https://img.shields.io/badge/license-Apache_2.0-blue.svg

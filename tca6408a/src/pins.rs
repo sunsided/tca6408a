@@ -138,7 +138,9 @@ impl<T> PortMutex for critical_section::Mutex<RefCell<T>> {
 /// The state shared by the pins: the driver and the cached registers.
 #[derive(Debug)]
 pub struct Port<I2C> {
+    /// The driver that owns the bus.
     driver: Tca6408a<I2C>,
+    /// The Output and Configuration registers, as last written.
     latch: Latch,
 }
 
@@ -165,6 +167,10 @@ where
     /// Moves the driver into a [`PortMutex`] for use with [`Pin`]s.
     ///
     /// Reads the Output and Configuration registers once to fill the cache.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     #[cfg_attr(docsrs, doc(cfg(feature = "pins")))]
     pub fn into_shared<M>(mut self) -> Result<Shared<M>, I2C::Error>
     where
@@ -187,6 +193,7 @@ where
 /// The driver, shared between [`Pin`]s through the mutex `M`.
 #[derive(Debug)]
 pub struct Shared<M> {
+    /// The mutex around the shared state.
     mutex: M,
 }
 
@@ -233,22 +240,31 @@ where
 
 /// The pins `P0` to `P7`, as returned by [`Shared::split`].
 #[derive(Debug)]
-#[allow(missing_docs)]
 pub struct Parts<'a, M> {
+    /// The pin `P0`.
     pub p0: Pin<'a, M>,
+    /// The pin `P1`.
     pub p1: Pin<'a, M>,
+    /// The pin `P2`.
     pub p2: Pin<'a, M>,
+    /// The pin `P3`.
     pub p3: Pin<'a, M>,
+    /// The pin `P4`.
     pub p4: Pin<'a, M>,
+    /// The pin `P5`.
     pub p5: Pin<'a, M>,
+    /// The pin `P6`.
     pub p6: Pin<'a, M>,
+    /// The pin `P7`.
     pub p7: Pin<'a, M>,
 }
 
 /// A single pin of the expander.
 #[derive(Debug)]
 pub struct Pin<'a, M> {
+    /// The shared state that the pin locks for each access.
     shared: &'a M,
+    /// The bit of the pin in the port registers.
     mask: u8,
 }
 
@@ -258,6 +274,7 @@ where
     I2C: I2c,
 {
     /// The bit of this pin in the port registers: `1 << n` for `Pn`.
+    #[must_use]
     pub fn mask(&self) -> u8 {
         self.mask
     }
@@ -265,6 +282,10 @@ where
     /// Makes the pin an output driving `high`.
     ///
     /// Writes the output latch before the direction, so the pin never drives a stale level.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn make_output(&mut self, high: bool) -> Result<(), PinError<I2C::Error>> {
         let levels = if high { self.mask } else { 0 };
         self.shared.lock(|port| {
@@ -275,6 +296,10 @@ where
     }
 
     /// Makes the pin a high-impedance input.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn make_input(&mut self) -> Result<(), PinError<I2C::Error>> {
         self.shared.lock(|port| {
             let config = port.latch.config | self.mask;
@@ -285,10 +310,12 @@ where
     }
 
     /// Whether the pin is configured as an output, from the cache.
+    #[must_use]
     pub fn is_output(&self) -> bool {
         self.shared.lock(|port| port.latch.config & self.mask == 0)
     }
 
+    /// Writes the output level of the pin and updates the cache.
     fn set_latch(&mut self, high: bool) -> Result<(), PinError<I2C::Error>> {
         self.shared.lock(|port| {
             let output = if high {

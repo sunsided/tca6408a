@@ -2,7 +2,7 @@
 
 wokwi.com no longer compiles Rust online, so this demo uses an Arduino sketch. It speaks
 raw I²C to the same TCA6408A chip, reads the buttons and drives the `VCI_EN` LED, and
-prints in the same format as the [Rust example](../esp32c3). The chip is loaded from this
+prints in the same format as the [Rust example](https://github.com/sunsided/tca6408a/tree/main/examples/esp32c3). The chip is loaded from this
 repository's GitHub Release via the `dependencies` entry in `diagram.json`.
 
 Live project: <https://wokwi.com/projects/480780933123347457>

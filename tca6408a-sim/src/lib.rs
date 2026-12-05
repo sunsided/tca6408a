@@ -42,7 +42,6 @@
 
 #![no_std]
 #![forbid(unsafe_code)]
-#![deny(missing_docs)]
 
 mod bus;
 
@@ -55,9 +54,13 @@ use tca6408a_registers::{
 /// A behavioral model of the TCA6408A.
 #[derive(Debug, Clone)]
 pub struct Tca6408aModel {
+    /// The 7-bit I²C address.
     address: u8,
+    /// The Output register.
     output: u8,
+    /// The Polarity Inversion register.
     polarity: u8,
+    /// The Configuration register: a set bit makes the pin an input.
     config: u8,
     /// The register selected by the last command byte.
     pointer: Reg,
@@ -67,6 +70,7 @@ pub struct Tca6408aModel {
     external: u8,
     /// The pin levels captured by the last read of the Input register.
     captured: u8,
+    /// `true` while the `RESET` pin is low.
     in_reset: bool,
 }
 
@@ -78,6 +82,7 @@ impl Default for Tca6408aModel {
 
 impl Tca6408aModel {
     /// Creates a model with `ADDR` tied low ([`DEFAULT_DEVICE_ADDRESS`]), freshly powered on.
+    #[must_use]
     pub fn new() -> Self {
         Self::with_address(DEFAULT_DEVICE_ADDRESS)
     }
@@ -85,6 +90,7 @@ impl Tca6408aModel {
     /// Creates a model listening on the specified 7-bit address, freshly powered on.
     ///
     /// The real chip answers on `0x20` or `0x21`, selected by its `ADDR` pin.
+    #[must_use]
     pub fn with_address(address: u8) -> Self {
         let mut model = Self {
             address,
@@ -127,11 +133,13 @@ impl Tca6408aModel {
     }
 
     /// The 7-bit I²C address of the model.
+    #[must_use]
     pub fn address(&self) -> u8 {
         self.address
     }
 
     /// Reads a register directly, bypassing the bus. Does not clear the interrupt.
+    #[must_use]
     pub fn register(&self, reg: Reg) -> u8 {
         match reg {
             Reg::INPUT_PORT => self.pins() ^ (self.polarity & self.config),
@@ -148,11 +156,13 @@ impl Tca6408aModel {
     }
 
     /// The pin levels: the output latch for outputs, the external level for inputs.
+    #[must_use]
     pub fn pins(&self) -> u8 {
         (self.output & !self.config) | (self.external & self.config)
     }
 
     /// The pins configured as outputs, bit `n` for `Pn`.
+    #[must_use]
     pub fn outputs(&self) -> u8 {
         !self.config
     }
@@ -160,6 +170,7 @@ impl Tca6408aModel {
     /// Whether the open-drain, active-low `INT` output is asserted (pulled low).
     ///
     /// Only pins configured as inputs cause an interrupt.
+    #[must_use]
     pub fn interrupt(&self) -> bool {
         !self.in_reset && (self.pins() ^ self.captured) & self.config != 0
     }

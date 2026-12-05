@@ -1,6 +1,6 @@
 # TI TCA6408A I/O Expander
 
-[![Build Status](https://github.com/sunsided/tca6408a/workflows/Rust/badge.svg)](https://github.com/sunsided/tca6408a/actions)
+[![Build Status](https://github.com/sunsided/tca6408a/actions/workflows/ci.yml/badge.svg)](https://github.com/sunsided/tca6408a/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/sunsided/tca6408a/graph/badge.svg)](https://codecov.io/gh/sunsided/tca6408a)
 
 > Platform-agnostic Rust support for the TI TCA6408A 8-bit I²C I/O expander.
@@ -10,9 +10,9 @@
 
 | Crate                                      | Description                                              |
 |--------------------------------------------|----------------------------------------------------------|
-| [`tca6408a-registers`](tca6408a-registers) | A typed map of the TCA6408A's I²C registers.             |
-| [`tca6408a`](tca6408a)                     | An `embedded-hal` 1.0 driver (blocking and async).       |
-| [`tca6408a-sim`](tca6408a-sim)             | A behavioral model of the chip for tests and emulation.  |
+| [`tca6408a-registers`](https://github.com/sunsided/tca6408a/tree/main/tca6408a-registers) | A typed map of the TCA6408A's I²C registers.             |
+| [`tca6408a`](https://github.com/sunsided/tca6408a/tree/main/tca6408a)                     | An `embedded-hal` 1.0 driver (blocking and async).       |
+| [`tca6408a-sim`](https://github.com/sunsided/tca6408a/tree/main/tca6408a-sim)             | A behavioral model of the chip for tests and emulation.  |
 
 Everything follows the TI TCA6408A datasheet,
 [SCPS192E](https://www.ti.com/lit/ds/symlink/tca6408a.pdf) (April 2009, revised January 2023).
@@ -20,7 +20,7 @@ No code was taken from other drivers.
 
 ## Sources
 
-Register facts are listed in [`tca6408a-registers`](tca6408a-registers#sources). The
+Register facts are listed in [`tca6408a-registers`](https://github.com/sunsided/tca6408a/blob/main/tca6408a-registers#sources). The
 behavioral model adds:
 
 | Fact | Source |
@@ -47,7 +47,7 @@ The datasheet leaves these points open. The model in `tca6408a-sim` behaves as f
 - Reset captures the current pin levels as the interrupt reference, so `INT` is released.
 - While `RESET` is low, the chip does not acknowledge its address.
 - The Wokwi chip samples `ADDR` once, at start-up, and pulls its inputs up (see
-  [`sim/wokwi-chip`](sim/wokwi-chip)).
+  [`sim/wokwi-chip`](https://github.com/sunsided/tca6408a/tree/main/sim/wokwi-chip)).
 
 ## Emulation
 
@@ -71,7 +71,7 @@ latest release version written without the tag's `v` (`@v0.1.0` fails to load):
 This works on [wokwi.com](https://wokwi.com), in the Wokwi VS Code extension and with
 `wokwi-cli`; nothing needs to be built.
 
-For a browser demo, [`examples/arduino-esp32c3`](examples/arduino-esp32c3/README.md) has an
+For a browser demo, [`examples/arduino-esp32c3`](https://github.com/sunsided/tca6408a/blob/main/examples/arduino-esp32c3/README.md) has an
 Arduino sketch and `diagram.json` to paste into a new wokwi.com project.
 
 ### Run the example locally
@@ -83,27 +83,21 @@ Needs [`wokwi-cli`](https://docs.wokwi.com/wokwi-ci/cli-installation) and a
 task wokwi:test
 ```
 
-[`sim/wokwi-chip`](sim/wokwi-chip/README.md) describes building the chip and its pins;
-[`examples/esp32c3`](examples/esp32c3/README.md) the wiring and the scenario.
+[`sim/wokwi-chip`](https://github.com/sunsided/tca6408a/blob/main/sim/wokwi-chip/README.md) describes building the chip and its pins;
+[`examples/esp32c3`](https://github.com/sunsided/tca6408a/blob/main/examples/esp32c3/README.md) the wiring and the scenario.
 
 ## Releasing
 
-Both crates share one version. From `main`, with the changes listed under
-`## [Unreleased]` in each crate's `CHANGELOG.md`:
-
-```sh
-cargo release <patch|minor|major>            # dry run
-cargo release <patch|minor|major> --execute
-```
-
-This commits `Release X.Y.Z` and pushes the tag `vX.Y.Z`. The tag runs the release workflow,
-which publishes `tca6408a-registers` and `tca6408a` to crates.io via
+[release-plz](https://release-plz.dev/) does the releases (see
+[CONTRIBUTING.md](https://github.com/sunsided/tca6408a/blob/main/CONTRIBUTING.md)). Each merge to
+`main` updates a release PR. Merging it tags the changed crates (`tca6408a-registers-vX.Y.Z`,
+`vX.Y.Z` for `tca6408a`) and creates the GitHub Releases. Each tag runs the publish workflow, which
+publishes the crate to crates.io via
 [trusted publishing](https://crates.io/docs/trusted-publishing) (no API token in the
-repository) and then creates a GitHub Release named `X.Y.Z` with the changelog sections
-as notes.
+repository).
 
-Each GitHub Release carries the packaged `.crate` files and the Wokwi chip as `chip.zip`,
-all with [build provenance attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations):
+The GitHub Release of `tca6408a` also carries the Wokwi chip as `chip.zip`, with a
+[build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations):
 
 ```sh
 gh attestation verify chip.zip -R sunsided/tca6408a
@@ -119,9 +113,9 @@ Copyright © 2026 Markus Mayer
 
 Triple licensed under your choice of either of:
 
-- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](LICENSE-EUPL)
+- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](https://github.com/sunsided/tca6408a/blob/main/LICENSE-EUPL)
   or https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
-- Apache License, Version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
+- Apache License, Version 2.0, ([LICENSE-APACHE](https://github.com/sunsided/tca6408a/blob/main/LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license ([LICENSE-MIT](https://github.com/sunsided/tca6408a/blob/main/LICENSE-MIT) or http://opensource.org/licenses/MIT)
 
 [cc]: https://contributor-covenant.org
