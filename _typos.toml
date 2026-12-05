@@ -1,0 +1,14 @@
+# https://github.com/crate-ci/typos/blob/master/docs/reference.md
+[files]
+extend-exclude = [
+  "*.lock",
+  "LICENSES/**",
+  "LICENSE-*",
+]
+
+[default.extend-words]
+# `Pn` is the port pin of the TCA6408A: P0 to P7.
+pn = "pn"
+# Project-specific words typos flags wrongly, e.g. `ser = "ser"`. Keep each entry justified.
+
+[default.extend-identifiers]
