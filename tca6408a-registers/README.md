@@ -4,7 +4,7 @@
 [![Docs][docs-image]][docs-link]
 [![Build Status][build-image]][build-link]
 [![Safety Dance][safety-image]][safety-link]
-[[![MSRV][msrv-image]][crates-link]][crates-link]
+[![MSRV][msrv-image]][crates-link]
 [![EUPL 1.2 licensed][license-eupl-image]][license-eupl-link]
 [![Apache 2.0 licensed][license-apache-image]][license-apache-link]
 [![MIT licensed][license-mit-image]][license-mit-link]
