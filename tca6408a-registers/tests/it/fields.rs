@@ -4,8 +4,8 @@ use tca6408a_registers::{
     Configuration, InputPort, OutputPort, PolarityInversion, RegisterAddress,
 };
 
-/// Checks that every command byte maps to a register or to none, and that the mapping inverts
-/// `addr`.
+/// Checks that every command byte maps to a register or to none, and that a found register's
+/// `addr` returns the same byte (round trip).
 #[test]
 fn addresses_round_trip() {
     for byte in u8::MIN..=u8::MAX {

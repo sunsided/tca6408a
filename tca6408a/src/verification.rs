@@ -38,9 +38,10 @@ impl I2c for ModelI2c {
     }
 }
 
-/// The address lookup finds exactly the four registers, and inverts `addr`.
+/// The address lookup finds exactly the four registers, and a found register's `addr` returns
+/// the same address (round trip).
 #[kani::proof]
-fn from_addr_inverts_addr() {
+fn from_addr_round_trips() {
     let address: u8 = kani::any();
 
     match RegisterAddress::from_addr(address) {
