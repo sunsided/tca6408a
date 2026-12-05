@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0](https://github.com/sunsided/tca6408a/compare/tca6408a-registers-v0.1.1...tca6408a-registers-v0.2.0) - 2026-12-05
+
 ### Changed
 
 - [**breaking**] Updated `hardware-registers` to 0.5. Every register now implements
