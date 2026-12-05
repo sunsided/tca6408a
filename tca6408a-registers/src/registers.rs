@@ -6,7 +6,10 @@
 use bitfield_struct::bitfield;
 
 /// Register addresses, as sent in the command byte (datasheet Table 8-4).
-#[allow(non_camel_case_types)]
+#[expect(
+    non_camel_case_types,
+    reason = "the variants carry the register names of the datasheet"
+)]
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
@@ -23,11 +26,17 @@ pub enum RegisterAddress {
 
 impl RegisterAddress {
     /// Returns the address of a register.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "the enum is repr(u8) with explicit discriminants, so the cast is lossless"
+    )]
     pub const fn addr(&self) -> u8 {
         *self as u8
     }
 
     /// Converts a command byte into a register address, if it names one.
+    #[must_use]
     pub const fn from_addr(addr: u8) -> Option<Self> {
         match addr {
             0x00 => Some(Self::INPUT_PORT),
@@ -45,132 +54,187 @@ impl From<RegisterAddress> for u8 {
     }
 }
 
-/// Declares a register with one bit per port pin, `P0` in bit 0.
-macro_rules! port_register {
-    (
-        $(#[$meta:meta])* $type:ident, $addr:ident, $access:ident, $writable:ident, $default:expr,
-        $($(#[$field_meta:meta])* $field:ident),+
-    ) => {
-        $(#[$meta])*
-        #[bitfield(u8, order = Lsb)]
-        #[derive(PartialEq, Eq)]
-        #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-        pub struct $type {
-            $(
-                $(#[$field_meta])*
-                #[bits(1, access = $access, default = $default)]
-                pub $field: bool,
-            )+
-        }
+/// [`INPUT_PORT`](RegisterAddress::INPUT_PORT) (`00h`)
+///
+/// The incoming logic levels of the pins, whether a pin is configured as an input or an
+/// output, inverted for pins selected in [`PolarityInversion`]. Writes have no effect.
+/// The power-up value depends on the externally applied levels.
+///
+/// Reading this register clears the interrupt (datasheet section 8.3.3).
+#[bitfield(u8, order = Lsb)]
+#[derive(PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct InputPort {
+    /// The level of `P0` (`I-0`).
+    #[bits(1, access = RO, default = false)]
+    pub p0: bool,
 
-        $writable!($type, RegisterAddress::$addr);
-    };
+    /// The level of `P1` (`I-1`).
+    #[bits(1, access = RO, default = false)]
+    pub p1: bool,
+
+    /// The level of `P2` (`I-2`).
+    #[bits(1, access = RO, default = false)]
+    pub p2: bool,
+
+    /// The level of `P3` (`I-3`).
+    #[bits(1, access = RO, default = false)]
+    pub p3: bool,
+
+    /// The level of `P4` (`I-4`).
+    #[bits(1, access = RO, default = false)]
+    pub p4: bool,
+
+    /// The level of `P5` (`I-5`).
+    #[bits(1, access = RO, default = false)]
+    pub p5: bool,
+
+    /// The level of `P6` (`I-6`).
+    #[bits(1, access = RO, default = false)]
+    pub p6: bool,
+
+    /// The level of `P7` (`I-7`).
+    #[bits(1, access = RO, default = false)]
+    pub p7: bool,
 }
 
-port_register!(
-    /// [`INPUT_PORT`](RegisterAddress::INPUT_PORT) (00h)
-    ///
-    /// The incoming logic levels of the pins, whether a pin is configured as an input or an
-    /// output, inverted for pins selected in [`PolarityInversion`]. Writes have no effect.
-    /// The power-up value depends on the externally applied levels.
-    ///
-    /// Reading this register clears the interrupt (datasheet section 8.3.3).
-    InputPort, INPUT_PORT, RO, readable_register, false,
-    /// The level of `P0` (`I-0`).
-    p0,
-    /// The level of `P1` (`I-1`).
-    p1,
-    /// The level of `P2` (`I-2`).
-    p2,
-    /// The level of `P3` (`I-3`).
-    p3,
-    /// The level of `P4` (`I-4`).
-    p4,
-    /// The level of `P5` (`I-5`).
-    p5,
-    /// The level of `P6` (`I-6`).
-    p6,
-    /// The level of `P7` (`I-7`).
-    p7
-);
+readable_register!(InputPort, RegisterAddress::INPUT_PORT);
 
-port_register!(
-    /// [`OUTPUT_PORT`](RegisterAddress::OUTPUT_PORT) (01h)
-    ///
-    /// The outgoing levels of pins configured as outputs. Bits of pins configured as inputs
-    /// have no effect. Reads return the output latch, not the pin level.
-    /// Power-up default: `0xFF`.
-    OutputPort, OUTPUT_PORT, RW, writable_register, true,
+/// [`OUTPUT_PORT`](RegisterAddress::OUTPUT_PORT) (`01h`)
+///
+/// The outgoing levels of pins configured as outputs. Bits of pins configured as inputs
+/// have no effect. Reads return the output latch, not the pin level.
+/// Power-up default: `0xFF`.
+#[bitfield(u8, order = Lsb)]
+#[derive(PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct OutputPort {
     /// The output level of `P0` (`O-0`).
-    p0,
+    #[bits(1, access = RW, default = true)]
+    pub p0: bool,
+
     /// The output level of `P1` (`O-1`).
-    p1,
+    #[bits(1, access = RW, default = true)]
+    pub p1: bool,
+
     /// The output level of `P2` (`O-2`).
-    p2,
+    #[bits(1, access = RW, default = true)]
+    pub p2: bool,
+
     /// The output level of `P3` (`O-3`).
-    p3,
+    #[bits(1, access = RW, default = true)]
+    pub p3: bool,
+
     /// The output level of `P4` (`O-4`).
-    p4,
+    #[bits(1, access = RW, default = true)]
+    pub p4: bool,
+
     /// The output level of `P5` (`O-5`).
-    p5,
+    #[bits(1, access = RW, default = true)]
+    pub p5: bool,
+
     /// The output level of `P6` (`O-6`).
-    p6,
+    #[bits(1, access = RW, default = true)]
+    pub p6: bool,
+
     /// The output level of `P7` (`O-7`).
-    p7
-);
+    #[bits(1, access = RW, default = true)]
+    pub p7: bool,
+}
 
-port_register!(
-    /// [`POLARITY_INVERSION`](RegisterAddress::POLARITY_INVERSION) (02h)
-    ///
-    /// A set bit inverts the polarity of the pin's bit in [`InputPort`], for pins
-    /// configured as inputs. Power-up default: `0x00`.
-    PolarityInversion, POLARITY_INVERSION, RW, writable_register, false,
+writable_register!(OutputPort, RegisterAddress::OUTPUT_PORT);
+
+/// [`POLARITY_INVERSION`](RegisterAddress::POLARITY_INVERSION) (`02h`)
+///
+/// A set bit inverts the polarity of the pin's bit in [`InputPort`], for pins
+/// configured as inputs. Power-up default: `0x00`.
+#[bitfield(u8, order = Lsb)]
+#[derive(PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct PolarityInversion {
     /// Inverts `P0` (`N-0`).
-    p0,
-    /// Inverts `P1` (`N-1`).
-    p1,
-    /// Inverts `P2` (`N-2`).
-    p2,
-    /// Inverts `P3` (`N-3`).
-    p3,
-    /// Inverts `P4` (`N-4`).
-    p4,
-    /// Inverts `P5` (`N-5`).
-    p5,
-    /// Inverts `P6` (`N-6`).
-    p6,
-    /// Inverts `P7` (`N-7`).
-    p7
-);
+    #[bits(1, access = RW, default = false)]
+    pub p0: bool,
 
-port_register!(
-    /// [`CONFIGURATION`](RegisterAddress::CONFIGURATION) (03h)
-    ///
-    /// The direction of the pins: a set bit makes the pin a high-impedance input, a
-    /// cleared bit makes it an output. Power-up default: `0xFF` (all inputs).
-    Configuration, CONFIGURATION, RW, writable_register, true,
+    /// Inverts `P1` (`N-1`).
+    #[bits(1, access = RW, default = false)]
+    pub p1: bool,
+
+    /// Inverts `P2` (`N-2`).
+    #[bits(1, access = RW, default = false)]
+    pub p2: bool,
+
+    /// Inverts `P3` (`N-3`).
+    #[bits(1, access = RW, default = false)]
+    pub p3: bool,
+
+    /// Inverts `P4` (`N-4`).
+    #[bits(1, access = RW, default = false)]
+    pub p4: bool,
+
+    /// Inverts `P5` (`N-5`).
+    #[bits(1, access = RW, default = false)]
+    pub p5: bool,
+
+    /// Inverts `P6` (`N-6`).
+    #[bits(1, access = RW, default = false)]
+    pub p6: bool,
+
+    /// Inverts `P7` (`N-7`).
+    #[bits(1, access = RW, default = false)]
+    pub p7: bool,
+}
+
+writable_register!(PolarityInversion, RegisterAddress::POLARITY_INVERSION);
+
+/// [`CONFIGURATION`](RegisterAddress::CONFIGURATION) (`03h`)
+///
+/// The direction of the pins: a set bit makes the pin a high-impedance input, a
+/// cleared bit makes it an output. Power-up default: `0xFF` (all inputs).
+#[bitfield(u8, order = Lsb)]
+#[derive(PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct Configuration {
     /// `P0` is an input (`C-0`).
-    p0,
+    #[bits(1, access = RW, default = true)]
+    pub p0: bool,
+
     /// `P1` is an input (`C-1`).
-    p1,
+    #[bits(1, access = RW, default = true)]
+    pub p1: bool,
+
     /// `P2` is an input (`C-2`).
-    p2,
+    #[bits(1, access = RW, default = true)]
+    pub p2: bool,
+
     /// `P3` is an input (`C-3`).
-    p3,
+    #[bits(1, access = RW, default = true)]
+    pub p3: bool,
+
     /// `P4` is an input (`C-4`).
-    p4,
+    #[bits(1, access = RW, default = true)]
+    pub p4: bool,
+
     /// `P5` is an input (`C-5`).
-    p5,
+    #[bits(1, access = RW, default = true)]
+    pub p5: bool,
+
     /// `P6` is an input (`C-6`).
-    p6,
+    #[bits(1, access = RW, default = true)]
+    pub p6: bool,
+
     /// `P7` is an input (`C-7`).
-    p7
-);
+    #[bits(1, access = RW, default = true)]
+    pub p7: bool,
+}
+
+writable_register!(Configuration, RegisterAddress::CONFIGURATION);
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::prelude::*;
+    use hardware_registers::Register as _;
 
     #[test]
     fn power_up_defaults() {

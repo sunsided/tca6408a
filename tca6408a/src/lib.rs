@@ -36,7 +36,6 @@
 //! [`embedded-hal-async`]: https://crates.io/crates/embedded-hal-async
 //! [`tca6408a-registers`]: https://crates.io/crates/tca6408a-registers
 
-#![deny(missing_docs)]
 #![no_std]
 #![forbid(unsafe_code)]
 // Enables the `doc_cfg` feature when the `docsrs` configuration attribute is defined.
@@ -48,6 +47,8 @@ pub mod asynch;
 #[cfg(feature = "pins")]
 #[cfg_attr(docsrs, doc(cfg(feature = "pins")))]
 pub mod pins;
+#[cfg(kani)]
+mod verification;
 
 pub use tca6408a_registers as registers;
 pub use tca6408a_registers::{ALTERNATE_DEVICE_ADDRESS, DEFAULT_DEVICE_ADDRESS};
@@ -67,6 +68,10 @@ pub const RESET_PULSE_NS: u32 = 1_000;
 /// Resets the chip via its active-low `RESET` pin.
 ///
 /// Restores the power-up defaults: all pins inputs, output latch `0xFF`, no inversion.
+///
+/// # Errors
+///
+/// Returns the pin error if `RESET` cannot be set.
 pub fn reset<P, D>(rst: &mut P, delay: &mut D) -> Result<(), P::Error>
 where
     P: OutputPin,
@@ -80,7 +85,9 @@ where
 /// The Output and Configuration registers, as last written.
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub(crate) struct Latch {
+    /// The Output register.
     pub(crate) output: u8,
+    /// The Configuration register: a set bit makes the pin an input.
     pub(crate) config: u8,
 }
 
@@ -97,7 +104,9 @@ impl Latch {
 /// TCA6408A driver.
 #[derive(Debug)]
 pub struct Tca6408a<I2C> {
+    /// The I²C bus.
     i2c: I2C,
+    /// The 7-bit address of the chip.
     address: u8,
 }
 
@@ -126,42 +135,74 @@ where
     /// [`write_polarity_inversion`](Self::write_polarity_inversion). Clears the interrupt.
     ///
     /// Pins configured as outputs report their actual level.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn read_inputs(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<InputPort>()?.into())
     }
 
     /// Reads the output latch. Returns the latched levels, not the pin levels.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn read_outputs(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<OutputPort>()?.into())
     }
 
     /// Writes the output latch. Only pins configured as outputs drive its levels.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn write_outputs(&mut self, levels: u8) -> Result<(), I2C::Error> {
         self.write_register(OutputPort::from(levels))
     }
 
     /// Sets the output latch of the masked pins high.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn set_high(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: OutputPort| OutputPort::from(u8::from(r) | pins))
     }
 
     /// Sets the output latch of the masked pins low.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn set_low(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: OutputPort| OutputPort::from(u8::from(r) & !pins))
     }
 
     /// Reads which pins have their input polarity inverted.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn read_polarity_inversion(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<PolarityInversion>()?.into())
     }
 
     /// Selects the pins whose input polarity is inverted, for example for active-low
     /// buttons.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn write_polarity_inversion(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.write_register(PolarityInversion::from(pins))
     }
 
     /// Reads the pin directions: a set bit is an input, a cleared bit an output.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn read_configuration(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<Configuration>()?.into())
     }
@@ -169,11 +210,19 @@ where
     /// Writes the pin directions: a set bit makes the pin an input, a cleared bit an output.
     ///
     /// Prefer [`make_outputs`](Self::make_outputs) to turn pins into outputs.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn write_configuration(&mut self, inputs: u8) -> Result<(), I2C::Error> {
         self.write_register(Configuration::from(inputs))
     }
 
     /// Makes the masked pins high-impedance inputs.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn make_inputs(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: Configuration| Configuration::from(u8::from(r) | pins))
     }
@@ -182,6 +231,10 @@ where
     ///
     /// Writes the output latch before the direction, so the pins never drive a stale
     /// latch value.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn make_outputs(&mut self, pins: u8, levels: u8) -> Result<(), I2C::Error> {
         let mut latch = Latch {
             output: self.read_outputs()?,
@@ -206,6 +259,10 @@ where
     }
 
     /// Reads a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn read_register<R>(&mut self) -> Result<R, I2C::Error>
     where
         R: ReadableRegister,
@@ -217,6 +274,10 @@ where
     }
 
     /// Writes a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn write_register<R>(&mut self, register: R) -> Result<(), I2C::Error>
     where
         R: WritableRegister,
@@ -226,6 +287,10 @@ where
     }
 
     /// Reads, modifies and writes back a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub fn modify_register<R, F>(&mut self, f: F) -> Result<(), I2C::Error>
     where
         R: ReadableRegister + WritableRegister,
@@ -235,3 +300,8 @@ where
         self.write_register(f(register))
     }
 }
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}

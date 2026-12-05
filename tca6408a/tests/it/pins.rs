@@ -1,5 +1,4 @@
 //! Pin handle tests against the behavioral model.
-#![cfg(feature = "pins")]
 
 use core::cell::RefCell;
 use embedded_hal::digital::{InputPin, OutputPin, StatefulOutputPin};

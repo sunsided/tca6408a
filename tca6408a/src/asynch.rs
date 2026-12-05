@@ -12,6 +12,10 @@ use tca6408a_registers::{Configuration, InputPort, OutputPort, PolarityInversion
 /// Resets the chip via its active-low `RESET` pin.
 ///
 /// Restores the power-up defaults: all pins inputs, output latch `0xFF`, no inversion.
+///
+/// # Errors
+///
+/// Returns the pin error if `RESET` cannot be set.
 pub async fn reset<P, D>(rst: &mut P, delay: &mut D) -> Result<(), P::Error>
 where
     P: OutputPin,
@@ -25,7 +29,9 @@ where
 /// Async TCA6408A driver.
 #[derive(Debug)]
 pub struct Tca6408a<I2C> {
+    /// The I²C bus.
     i2c: I2C,
+    /// The 7-bit address of the chip.
     address: u8,
 }
 
@@ -55,44 +61,76 @@ where
     /// [`write_polarity_inversion`](Self::write_polarity_inversion). Clears the interrupt.
     ///
     /// Pins configured as outputs report their actual level.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn read_inputs(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<InputPort>().await?.into())
     }
 
     /// Reads the output latch. Returns the latched levels, not the pin levels.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn read_outputs(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<OutputPort>().await?.into())
     }
 
     /// Writes the output latch. Only pins configured as outputs drive its levels.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn write_outputs(&mut self, levels: u8) -> Result<(), I2C::Error> {
         self.write_register(OutputPort::from(levels)).await
     }
 
     /// Sets the output latch of the masked pins high.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn set_high(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: OutputPort| OutputPort::from(u8::from(r) | pins))
             .await
     }
 
     /// Sets the output latch of the masked pins low.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn set_low(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: OutputPort| OutputPort::from(u8::from(r) & !pins))
             .await
     }
 
     /// Reads which pins have their input polarity inverted.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn read_polarity_inversion(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<PolarityInversion>().await?.into())
     }
 
     /// Selects the pins whose input polarity is inverted, for example for active-low
     /// buttons.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn write_polarity_inversion(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.write_register(PolarityInversion::from(pins)).await
     }
 
     /// Reads the pin directions: a set bit is an input, a cleared bit an output.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn read_configuration(&mut self) -> Result<u8, I2C::Error> {
         Ok(self.read_register::<Configuration>().await?.into())
     }
@@ -100,11 +138,19 @@ where
     /// Writes the pin directions: a set bit makes the pin an input, a cleared bit an output.
     ///
     /// Prefer [`make_outputs`](Self::make_outputs) to turn pins into outputs.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn write_configuration(&mut self, inputs: u8) -> Result<(), I2C::Error> {
         self.write_register(Configuration::from(inputs)).await
     }
 
     /// Makes the masked pins high-impedance inputs.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn make_inputs(&mut self, pins: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: Configuration| Configuration::from(u8::from(r) | pins))
             .await
@@ -114,6 +160,10 @@ where
     ///
     /// Writes the output latch before the direction, so the pins never drive a stale
     /// latch value.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn make_outputs(&mut self, pins: u8, levels: u8) -> Result<(), I2C::Error> {
         self.modify_register(|r: OutputPort| OutputPort::from(u8::from(r) & !pins | levels & pins))
             .await?;
@@ -122,6 +172,10 @@ where
     }
 
     /// Reads a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn read_register<R>(&mut self) -> Result<R, I2C::Error>
     where
         R: ReadableRegister,
@@ -134,6 +188,10 @@ where
     }
 
     /// Writes a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn write_register<R>(&mut self, register: R) -> Result<(), I2C::Error>
     where
         R: WritableRegister,
@@ -144,6 +202,10 @@ where
     }
 
     /// Reads, modifies and writes back a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I²C error if a transfer fails.
     pub async fn modify_register<R, F>(&mut self, f: F) -> Result<(), I2C::Error>
     where
         R: ReadableRegister + WritableRegister,

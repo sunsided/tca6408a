@@ -1,6 +1,6 @@
 # TCA6408A Wokwi custom chip
 
-Wraps the [`tca6408a-sim`](../../tca6408a-sim) behavioral model into a
+Wraps the [`tca6408a-sim`](https://github.com/sunsided/tca6408a/tree/main/tca6408a-sim) behavioral model into a
 [Wokwi custom chip](https://docs.wokwi.com/chips-api/getting-started), so it can stand in
 for a real TCA6408A in Wokwi projects.
 
