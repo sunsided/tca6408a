@@ -7,8 +7,8 @@ extend-exclude = [
 ]
 
 [default.extend-words]
+# Project-specific words typos flags wrongly, e.g. `ser = "ser"`. Keep each entry justified.
 # `Pn` is the port pin of the TCA6408A: P0 to P7.
 pn = "pn"
-# Project-specific words typos flags wrongly, e.g. `ser = "ser"`. Keep each entry justified.
 
 [default.extend-identifiers]
