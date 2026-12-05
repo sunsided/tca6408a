@@ -355,7 +355,7 @@ dependencies = [
 
 [[package]]
 name = "tca6408a"
-version = "0.1.2"
+version = "0.1.1"
 dependencies = [
  "critical-section",
  "defmt",
@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "tca6408a-registers"
-version = "0.1.2"
+version = "0.1.1"
 dependencies = [
  "bitfield-struct",
  "defmt",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "tca6408a-sim"
-version = "0.1.2"
+version = "0.1.1"
 dependencies = [
  "embassy-futures",
  "fake-bus",
